@@ -39,15 +39,19 @@ DATABASE_USER=postgres
 DATABASE_PASSWORD=
 DATABASE_NAME=smart_crm
 JWT_SECRET_KEY=
+SEED_SUPERADMIN_PASSWORD=
+SEED_ADMIN_PASSWORD=
 ```
 
 `JWT_SECRET_KEY` firma las sesiones y es obligatoria: usa un texto largo y aleatorio.
+
+Las dos variables `SEED_` son las contraseñas de los usuarios iniciales: `superadmin@codewithmauricio.tech` (superadministrador) y `usuario@codewithmauricio.tech` (administrador). Si falta alguna, ese usuario no se crea. Si ya existe, su contraseña no cambia.
 
 ```bash
 npm run start:dev
 ```
 
-La API queda en `http://localhost:5002/api`. Al arrancar crea las tablas, los roles iniciales y dos usuarios de prueba, definidos en [`seeders.service.ts`](src/modules/seeders/seeders.service.ts).
+La API queda en `http://localhost:5002/api`. Al arrancar crea las tablas, los roles y los usuarios iniciales, definidos en [`seeders.service.ts`](src/modules/seeders/seeders.service.ts).
 
 ## Rutas principales
 

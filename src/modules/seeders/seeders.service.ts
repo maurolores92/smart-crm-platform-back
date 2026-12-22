@@ -47,7 +47,7 @@ export class SeedService {
           lastName: 'Admin',
           email: 'superadmin@codewithmauricio.tech',
           phone: '+1234567890',
-          password: 'superadmin123',
+          passwordEnv: 'SEED_SUPERADMIN_PASSWORD',
           roleSlug: 'superadmin',
           isAdmin: true
         },
@@ -56,16 +56,23 @@ export class SeedService {
           lastName: 'Prueba',
           email: 'usuario@codewithmauricio.tech',
           phone: '+9876543210',
-          password: 'usuario123',
+          passwordEnv: 'SEED_ADMIN_PASSWORD',
           roleSlug: 'admin',
           isAdmin: true
         },
       ];
 
+      let count = 0;
       for (const user of users) {
-        const { roleSlug, password, isAdmin, ...rest } = user;
+        const { roleSlug, passwordEnv, isAdmin, ...rest } = user;
+        const password = process.env[passwordEnv]?.trim();
 
-        rest.password = await Users.hashPassword(user.password);
+        if (!password) {
+          console.warn(`${rest.email} no se crea: falta ${passwordEnv}`);
+          continue;
+        }
+
+        rest.password = await Users.hashPassword(password);
 
         const roleRecord = await Role.findOne({
           where: { slug: roleSlug, userId: null },
@@ -86,6 +93,7 @@ export class SeedService {
             },
             transaction
           });
+          count++;
         } else {
           console.warn(`Role with slug '${roleSlug}' not found for user ${user.email}`);
         }
@@ -94,7 +102,7 @@ export class SeedService {
       await transaction.commit();
       return {
         message: 'Users created successfully',
-        count: users.length
+        count
       };
     } catch (error) {
       await transaction.rollback();
