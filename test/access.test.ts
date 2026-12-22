@@ -63,6 +63,12 @@ describe('usuarios', () => {
     await superadmin.remove(`/users/${own.id}`)
   })
 
+  it('quitar el rol de administrador también quita sus permisos', async () => {
+    const { id } = await createUser(superadmin, 'admin')
+
+    expect(await superadmin.put(`/users/${id}`, { roleId: null })).toMatchObject({ roleId: null, isAdmin: false })
+  })
+
   it('no devuelve la contraseña', async () => {
     expect(await createUser(admin, 'usuario')).not.toHaveProperty('password')
   })

@@ -98,9 +98,9 @@ export class UsersService extends CrudService<Users> {
     const where: any = {}
     if (filters.search) {
       where[Op.or] = [
-        { name: { [Op.like]: `%${filters.search}%` } },
-        { lastName: { [Op.like]: `%${filters.search}%` } },
-        { email: { [Op.like]: `%${filters.search}%` } }
+        { name: { [Op.iLike]: `%${filters.search}%` } },
+        { lastName: { [Op.iLike]: `%${filters.search}%` } },
+        { email: { [Op.iLike]: `%${filters.search}%` } }
       ]
     }
     if (filters.roleId) {
@@ -254,6 +254,8 @@ export class UsersService extends CrudService<Users> {
       if (allowedUpdates.roleId) {
         const role = await this.findAssignableRole(allowedUpdates.roleId, adminId, adminId === undefined, transaction)
         allowedUpdates.isAdmin = role.userId === null && ['admin', 'superadmin'].includes(role.slug)
+      } else if (allowedUpdates.roleId === null) {
+        allowedUpdates.isAdmin = false
       }
 
       await user.update(allowedUpdates, { transaction })

@@ -31,7 +31,7 @@ describe('leads', () => {
 
   it('busca y filtra', async () => {
     await createLead({ name: 'Bruno Sosa', status: 'Closed' })
-    const { total, data } = await session.get('/leads?search=Bruno&status=Closed')
+    const { total, data } = await session.get('/leads?search=bruno&status=Closed')
 
     expect(total).toBe(1)
     expect(data[0]).toMatchObject({ name: 'Bruno Sosa' })
