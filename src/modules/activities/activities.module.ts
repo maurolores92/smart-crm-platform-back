@@ -10,6 +10,6 @@ import { Users } from '../users/users.model'
   imports: [SequelizeModule.forFeature([Activity, Leads, Users])],
   controllers: [ActivitiesController],
   providers: [ActivitiesService],
-  exports: [ActivitiesService],
+  exports: [ActivitiesService]
 })
 export class ActivitiesModule {}

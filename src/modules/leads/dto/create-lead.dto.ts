@@ -1,37 +1,37 @@
-import { IsEmail, IsEnum, IsNumber, IsOptional, IsString, MaxLength } from 'class-validator';
-import { LeadPriority, LeadStatus } from '../leads.model';
+import { IsEmail, IsEnum, IsNumber, IsOptional, IsString, MaxLength } from 'class-validator'
+import { LeadPriority, LeadStatus } from '../leads.model'
 
 export class CreateLeadDto {
   @IsString()
   @MaxLength(255)
-  name: string;
+  name: string
 
   @IsString()
   @MaxLength(255)
-  company: string;
+  company: string
 
   @IsEmail()
   @MaxLength(255)
-  email: string;
+  email: string
 
   @IsOptional()
   @IsString()
   @MaxLength(50)
-  phone?: string;
+  phone?: string
 
   @IsOptional()
   @IsEnum(LeadStatus)
-  status?: LeadStatus;
+  status?: LeadStatus
 
   @IsOptional()
   @IsEnum(LeadPriority)
-  priority?: LeadPriority;
+  priority?: LeadPriority
 
   @IsOptional()
   @IsString()
-  notes?: string;
+  notes?: string
 
   @IsOptional()
   @IsNumber()
-  assignedUserId?: number;
+  assignedUserId?: number
 }

@@ -1,12 +1,12 @@
-import { Module } from '@nestjs/common';
-import { JwtModule } from '@nestjs/jwt';
-import { ConfigModule } from '@nestjs/config';
-import { PassportModule } from '@nestjs/passport';
+import { Module } from '@nestjs/common'
+import { JwtModule } from '@nestjs/jwt'
+import { ConfigModule } from '@nestjs/config'
+import { PassportModule } from '@nestjs/passport'
 
-import { AuthService } from './auth.service';
-import { AuthController } from './auth.controller';
-import { UsersModule } from '../users/users.module';
-import { JwtStrategy } from './strategies/jwt.strategy';
+import { AuthService } from './auth.service'
+import { AuthController } from './auth.controller'
+import { UsersModule } from '../users/users.module'
+import { JwtStrategy } from './strategies/jwt.strategy'
 
 @Module({
   imports: [
@@ -18,11 +18,11 @@ import { JwtStrategy } from './strategies/jwt.strategy';
       inject: [],
       useFactory: () => ({
         secret: process.env.JWT_SECRET_KEY,
-        signOptions: { expiresIn: '24h' },
-      }),
-    }),
+        signOptions: { expiresIn: '24h' }
+      })
+    })
   ],
   providers: [AuthService, JwtStrategy],
-  controllers: [AuthController],
+  controllers: [AuthController]
 })
-export class AuthModule { }
+export class AuthModule {}

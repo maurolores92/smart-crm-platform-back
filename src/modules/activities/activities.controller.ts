@@ -31,7 +31,7 @@ export class ActivitiesController {
   @Auth()
   update(
     @Param('id') id: string,
-    @Body(new ValidationPipe({ skipMissingProperties: true })) updateActivityDto: UpdateActivityDto,
+    @Body(new ValidationPipe({ skipMissingProperties: true })) updateActivityDto: UpdateActivityDto
   ) {
     return this.activitiesService.updateActivity(+id, updateActivityDto)
   }

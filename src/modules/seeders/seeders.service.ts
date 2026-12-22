@@ -1,45 +1,43 @@
-import { Injectable } from '@nestjs/common';
-import { Sequelize } from 'sequelize-typescript';
-import { Role } from '../role/role.model';
-import { Users } from '../users/users.model';
+import { Injectable } from '@nestjs/common'
+import { Sequelize } from 'sequelize-typescript'
+import { Role } from '../role/role.model'
+import { Users } from '../users/users.model'
 
 @Injectable()
 export class SeedService {
-  constructor(
-    private sequelize: Sequelize,
-  ) { }
+  constructor(private sequelize: Sequelize) {}
 
   async seedRoles() {
-    const transaction = await this.sequelize.transaction();
+    const transaction = await this.sequelize.transaction()
     try {
       const roles: any[] = [
         { name: 'Super Admin', slug: 'superadmin', color: '#F44336', userId: null },
         { name: 'Admin', slug: 'admin', color: '#4CAF50', userId: null },
-        { name: 'Usuario', slug: 'usuario', color: '#2196F3', userId: null },
-      ];
+        { name: 'Usuario', slug: 'usuario', color: '#2196F3', userId: null }
+      ]
 
       for (const role of roles) {
         await Role.findOrCreate({
           where: { slug: role.slug, userId: null },
           defaults: role,
           transaction
-        });
+        })
       }
 
-      await transaction.commit();
+      await transaction.commit()
       return {
         message: 'Roles created successfully',
         count: roles.length
-      };
+      }
     } catch (error) {
-      await transaction.rollback();
-      console.error('Error creating roles:', error);
-      throw new Error('Error creating roles: ' + error.message);
+      await transaction.rollback()
+      console.error('Error creating roles:', error)
+      throw new Error('Error creating roles: ' + error.message, { cause: error })
     }
   }
 
   async seedUsers() {
-    const transaction = await this.sequelize.transaction();
+    const transaction = await this.sequelize.transaction()
     try {
       const users: any[] = [
         {
@@ -59,26 +57,26 @@ export class SeedService {
           passwordEnv: 'SEED_ADMIN_PASSWORD',
           roleSlug: 'admin',
           isAdmin: true
-        },
-      ];
+        }
+      ]
 
-      let count = 0;
+      let count = 0
       for (const user of users) {
-        const { roleSlug, passwordEnv, isAdmin, ...rest } = user;
-        const password = process.env[passwordEnv]?.trim();
+        const { roleSlug, passwordEnv, isAdmin, ...rest } = user
+        const password = process.env[passwordEnv]?.trim()
 
         if (!password) {
-          console.warn(`${rest.email} no se crea: falta ${passwordEnv}`);
-          continue;
+          console.warn(`${rest.email} no se crea: falta ${passwordEnv}`)
+          continue
         }
 
-        rest.password = await Users.hashPassword(password);
+        rest.password = await Users.hashPassword(password)
 
         const roleRecord = await Role.findOne({
           where: { slug: roleSlug, userId: null },
           attributes: ['id'],
           transaction
-        });
+        })
 
         if (roleRecord) {
           await Users.findOrCreate({
@@ -92,29 +90,29 @@ export class SeedService {
               isVerified: false
             },
             transaction
-          });
-          count++;
+          })
+          count++
         } else {
-          console.warn(`Role with slug '${roleSlug}' not found for user ${user.email}`);
+          console.warn(`Role with slug '${roleSlug}' not found for user ${user.email}`)
         }
       }
 
-      await transaction.commit();
+      await transaction.commit()
       return {
         message: 'Users created successfully',
         count
-      };
+      }
     } catch (error) {
-      await transaction.rollback();
-      console.error('Error creating users:', error);
-      throw new Error('Error creating users: ' + error.message);
+      await transaction.rollback()
+      console.error('Error creating users:', error)
+      throw new Error('Error creating users: ' + error.message, { cause: error })
     }
   }
 
   async seedAll() {
     try {
-      const rolesResult = await this.seedRoles();
-      const usersResult = await this.seedUsers();
+      const rolesResult = await this.seedRoles()
+      const usersResult = await this.seedUsers()
 
       return {
         message: 'All seeds executed successfully',
@@ -122,14 +120,14 @@ export class SeedService {
           roles: rolesResult,
           users: usersResult
         }
-      };
+      }
     } catch (error) {
-      console.error('Error during complete seed process:', error);
-      throw error;
+      console.error('Error during complete seed process:', error)
+      throw error
     }
   }
 
   async seed() {
-    return await this.seedAll();
+    return await this.seedAll()
   }
 }

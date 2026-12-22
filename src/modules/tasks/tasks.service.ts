@@ -1,7 +1,7 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common'
 import { InjectModel } from '@nestjs/sequelize'
 import { Op } from 'sequelize'
-import { CrudService } from 'src/common/crud/crud.service'
+import { CrudService } from '../../common/crud/crud.service'
 import { Leads } from '../leads/leads.model'
 import { Users } from '../users/users.model'
 import { Tasks } from './tasks.model'
@@ -30,7 +30,7 @@ export class TasksService extends CrudService<Tasks> {
 
     if (search) {
       where.title = {
-        [Op.iLike]: `%${search}%`,
+        [Op.iLike]: `%${search}%`
       }
     }
 
@@ -53,16 +53,16 @@ export class TasksService extends CrudService<Tasks> {
         limit,
         include: [
           { model: Users, as: 'assignedUser', attributes: ['id', 'name', 'lastName', 'email'] },
-          { model: Leads, as: 'lead' },
+          { model: Leads, as: 'lead' }
         ],
-        order: [['createdAt', 'DESC']],
+        order: [['createdAt', 'DESC']]
       })
 
       return {
         total: count,
         data: rows,
         page,
-        pageSize,
+        pageSize
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
@@ -75,8 +75,8 @@ export class TasksService extends CrudService<Tasks> {
     const task = await this.tasksModel.findByPk(id, {
       include: [
         { model: Users, as: 'assignedUser', attributes: ['id', 'name', 'lastName', 'email'] },
-        { model: Leads, as: 'lead' },
-      ],
+        { model: Leads, as: 'lead' }
+      ]
     })
 
     if (!task) {

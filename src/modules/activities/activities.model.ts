@@ -7,7 +7,7 @@ export enum ActivityType {
   CALL = 'Call',
   MEETING = 'Meeting',
   EMAIL = 'Email',
-  FOLLOW_UP = 'Follow Up',
+  FOLLOW_UP = 'Follow Up'
 }
 
 @Table({ tableName: 'activities', timestamps: true, updatedAt: false })
@@ -22,7 +22,7 @@ export class Activity extends Model {
 
   @Column({
     type: DataType.ENUM(...Object.values(ActivityType)),
-    allowNull: false,
+    allowNull: false
   })
   declare type: ActivityType
 

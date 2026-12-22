@@ -1,6 +1,6 @@
 import { IsEnum, IsOptional } from 'class-validator'
 import { ActivityType } from '../activities.model'
-import { PaginationDto } from 'src/common/dto/pagination.dto'
+import { PaginationDto } from '../../../common/dto/pagination.dto'
 
 export class QueryActivityDto extends PaginationDto {
   @IsOptional()

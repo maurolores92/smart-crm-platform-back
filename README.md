@@ -17,11 +17,11 @@ En desarrollo. No está lista para usarse en producción.
 
 ## Tecnologías
 
-NestJS 11 · TypeScript · Sequelize · PostgreSQL · Passport JWT
+NestJS 12 · TypeScript · Sequelize · PostgreSQL · Passport JWT
 
 ## Ponerla en marcha
 
-Necesitas Node.js 20 o superior y PostgreSQL.
+Necesitas Node.js 24 LTS y PostgreSQL.
 
 ```bash
 git clone https://github.com/maurolores92/smart-crm-platform-back.git
@@ -55,20 +55,28 @@ La API queda en `http://localhost:5002/api`. Al arrancar crea las tablas, los ro
 
 ## Rutas principales
 
-| Ruta | Qué hace |
-| --- | --- |
-| `POST /api/auth/register` | Crea una cuenta |
-| `POST /api/auth/login` | Inicia sesión y devuelve el token |
-| `GET /api/auth/me` | Datos de la sesión actual |
-| `/api/leads` | Alta, consulta, edición y baja de leads |
-| `GET /api/leads/:id/activities` | Actividad de un lead |
-| `/api/activities` | Notas, llamadas y reuniones |
-| `/api/tasks` | Tareas |
-| `GET /api/users/all` | Usuarios creados por quien consulta |
+| Ruta                            | Qué hace                                |
+| ------------------------------- | --------------------------------------- |
+| `POST /api/auth/register`       | Crea una cuenta                         |
+| `POST /api/auth/login`          | Inicia sesión y devuelve el token       |
+| `GET /api/auth/me`              | Datos de la sesión actual               |
+| `/api/leads`                    | Alta, consulta, edición y baja de leads |
+| `GET /api/leads/:id/activities` | Actividad de un lead                    |
+| `/api/activities`               | Notas, llamadas y reuniones             |
+| `/api/tasks`                    | Tareas                                  |
+| `GET /api/users/all`            | Usuarios creados por quien consulta     |
 
 Salvo el registro y el inicio de sesión, estas rutas piden el encabezado `Authorization: Bearer <token>`.
 
 Las cuentas creadas con el registro no tienen permisos de administrador: los asigna un superadministrador.
+
+## Pruebas
+
+```bash
+npm test
+```
+
+Recorren la API contra una base PostgreSQL temporal, que se descarga con las dependencias y se borra al terminar.
 
 ## Cómo está organizada
 
@@ -83,8 +91,7 @@ src/
 │   ├── role/         Roles del sistema
 │   └── seeders/      Datos iniciales
 ├── common/crud/      Operaciones comunes a los servicios
-├── database/         Conexión y creación de tablas
-└── config/           Valores de configuración
+└── database/         Conexión y creación de tablas
 ```
 
 ## Autor

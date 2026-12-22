@@ -5,13 +5,13 @@ import { Leads } from '../leads/leads.model'
 export enum TaskStatus {
   PENDING = 'Pending',
   IN_PROGRESS = 'In Progress',
-  COMPLETED = 'Completed',
+  COMPLETED = 'Completed'
 }
 
 export enum TaskPriority {
   LOW = 'Low',
   MEDIUM = 'Medium',
-  HIGH = 'High',
+  HIGH = 'High'
 }
 
 @Table({ timestamps: true })
@@ -30,14 +30,14 @@ export class Tasks extends Model {
   @Column({
     type: DataType.ENUM(...Object.values(TaskStatus)),
     allowNull: false,
-    defaultValue: TaskStatus.PENDING,
+    defaultValue: TaskStatus.PENDING
   })
   declare status: TaskStatus
 
   @Column({
     type: DataType.ENUM(...Object.values(TaskPriority)),
     allowNull: false,
-    defaultValue: TaskPriority.MEDIUM,
+    defaultValue: TaskPriority.MEDIUM
   })
   declare priority: TaskPriority
 

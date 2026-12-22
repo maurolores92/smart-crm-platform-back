@@ -8,6 +8,6 @@ import { TasksService } from './tasks.service'
   imports: [SequelizeModule.forFeature([Tasks])],
   controllers: [TasksController],
   providers: [TasksService],
-  exports: [SequelizeModule, TasksService],
+  exports: [SequelizeModule, TasksService]
 })
 export class TasksModule {}

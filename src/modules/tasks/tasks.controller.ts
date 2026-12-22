@@ -31,7 +31,7 @@ export class TasksController {
   @Auth()
   update(
     @Param('id') id: string,
-    @Body(new ValidationPipe({ skipMissingProperties: true })) updateTaskDto: UpdateTaskDto,
+    @Body(new ValidationPipe({ skipMissingProperties: true })) updateTaskDto: UpdateTaskDto
   ) {
     return this.tasksService.updateTask(+id, updateTaskDto)
   }

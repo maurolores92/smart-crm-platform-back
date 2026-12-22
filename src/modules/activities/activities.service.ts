@@ -18,7 +18,7 @@ export class ActivitiesService {
       content: createActivityDto.content,
       type: createActivityDto.type,
       leadId: createActivityDto.leadId,
-      userId: createActivityDto.userId,
+      userId: createActivityDto.userId
     })
   }
 
@@ -40,16 +40,16 @@ export class ActivitiesService {
         limit,
         include: [
           { model: Users, as: 'user', attributes: ['id', 'name', 'lastName', 'email'] },
-          { model: Leads, as: 'lead' },
+          { model: Leads, as: 'lead' }
         ],
-        order: [['createdAt', 'DESC']],
+        order: [['createdAt', 'DESC']]
       })
 
       return {
         total: count,
         data: rows,
         page,
-        pageSize,
+        pageSize
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
@@ -62,8 +62,8 @@ export class ActivitiesService {
     const activity = await this.activityModel.findByPk(id, {
       include: [
         { model: Users, as: 'user', attributes: ['id', 'name', 'lastName', 'email'] },
-        { model: Leads, as: 'lead' },
-      ],
+        { model: Leads, as: 'lead' }
+      ]
     })
 
     if (!activity) {
@@ -90,16 +90,16 @@ export class ActivitiesService {
       limit,
       include: [
         { model: Users, as: 'user', attributes: ['id', 'name', 'lastName', 'email'] },
-        { model: Leads, as: 'lead' },
+        { model: Leads, as: 'lead' }
       ],
-      order: [['createdAt', 'DESC']],
+      order: [['createdAt', 'DESC']]
     })
 
     return {
       total: count,
       data: rows,
       page,
-      pageSize,
+      pageSize
     }
   }
 

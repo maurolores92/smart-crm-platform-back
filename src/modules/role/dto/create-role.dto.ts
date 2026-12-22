@@ -1,13 +1,13 @@
-import { IsString, IsOptional } from "class-validator";
+import { IsString, IsOptional } from 'class-validator'
 
 export class CreateRoleDto {
   @IsString()
-  name: string;
+  name: string
 
   @IsString()
-  slug: string;
+  slug: string
 
   @IsString()
   @IsOptional()
-  color?: string;
+  color?: string
 }

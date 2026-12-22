@@ -1,8 +1,8 @@
-import { Module } from '@nestjs/common';
-import { SequelizeModule } from '@nestjs/sequelize';
-import { Leads } from './leads.model';
-import { LeadsService } from './leads.service';
-import { LeadsController } from './leads.controller';
+import { Module } from '@nestjs/common'
+import { SequelizeModule } from '@nestjs/sequelize'
+import { Leads } from './leads.model'
+import { LeadsService } from './leads.service'
+import { LeadsController } from './leads.controller'
 
 @Module({
   imports: [SequelizeModule.forFeature([Leads])],
@@ -10,4 +10,4 @@ import { LeadsController } from './leads.controller';
   providers: [LeadsService],
   exports: [SequelizeModule, LeadsService]
 })
-export class LeadsModule { }
+export class LeadsModule {}

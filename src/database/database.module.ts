@@ -1,8 +1,8 @@
-import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { SequelizeModule } from '@nestjs/sequelize';
-import { SyncService } from './sync.service';
-import { SeedModule } from '../modules/seeders/seeders.module';
+import { Module } from '@nestjs/common'
+import { ConfigModule, ConfigService } from '@nestjs/config'
+import { SequelizeModule } from '@nestjs/sequelize'
+import { SyncService } from './sync.service'
+import { SeedModule } from '../modules/seeders/seeders.module'
 
 @Module({
   imports: [
@@ -11,6 +11,7 @@ import { SeedModule } from '../modules/seeders/seeders.module';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         dialect: 'postgres',
+        logging: false,
         host: configService.get<string>('DATABASE_HOST'),
         port: configService.get<number>('DATABASE_PORT'),
         username: configService.get<string>('DATABASE_USER'),
@@ -19,14 +20,14 @@ import { SeedModule } from '../modules/seeders/seeders.module';
         autoLoadModels: true,
         define: {
           underscored: true,
-          timestamps: true,
+          timestamps: true
         },
-        synchronize: false,
-      }),
+        synchronize: false
+      })
     }),
-    SeedModule,
+    SeedModule
   ],
   providers: [SyncService],
-  exports: [SequelizeModule],
+  exports: [SequelizeModule]
 })
 export class DatabaseModule {}

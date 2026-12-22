@@ -1,30 +1,28 @@
-import { IsEmail, IsNumber, IsOptional, IsString, MinLength, IsBoolean } from "class-validator";
+import { IsEmail, IsNumber, IsOptional, IsString, MinLength, IsBoolean } from 'class-validator'
 
 export class CreateUserDto {
-    
   @IsString()
-  name: string;
+  name: string
 
   @IsString()
-  lastName: string;
+  lastName: string
 
   @IsEmail()
-  email: string;
+  email: string
 
   @IsString()
   @IsOptional()
-  phone?: string;
+  phone?: string
 
   @IsString()
   @MinLength(6)
-  password: string;
+  password: string
 
   @IsNumber()
   @IsOptional()
-  roleId?: number;
+  roleId?: number
 
   @IsBoolean()
   @IsOptional()
-  isAdmin?: boolean;
-
+  isAdmin?: boolean
 }
