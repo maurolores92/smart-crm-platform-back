@@ -1,127 +1,86 @@
-# AI CRM Platform Backend
+# Smart CRM API
 
-Backend de una plataforma CRM impulsada por Inteligencia Artificial, desarrollado con NestJS y PostgreSQL.
+API de un CRM: guarda las oportunidades de venta, las tareas y la actividad con cada cliente.
 
-La API está enfocada en la gestión de clientes, pipelines de ventas, automatización de workflows y autenticación basada en roles (RBAC), utilizando una arquitectura escalable preparada para aplicaciones SaaS modernas.
+El panel está en [smart-crm-platform-front](https://github.com/maurolores92/smart-crm-platform-front) (Next.js y Material UI).
 
----
+## Qué incluye
 
-## ✨ Características Principales
+- **Leads:** cinco etapas de venta, prioridad y una persona responsable, con búsqueda, filtros y paginación.
+- **Actividad:** notas, llamadas, reuniones, correos y seguimientos de cada lead.
+- **Tareas:** estado, prioridad, vencimiento y lead asociado.
+- **Usuarios y roles:** sesiones con JWT, roles propios y usuarios creados por cada administrador.
 
-### 🔐 Autenticación y Seguridad
-- JWT Authentication
-- Roles y permisos dinámicos (RBAC)
-- Protección de rutas
-- Middleware y guards personalizados
+## Estado
 
-### 👥 Gestión de Clientes y Leads
-- CRUD de clientes
-- Gestión de prospectos
-- Estados y prioridades
-- Seguimiento comercial
+En desarrollo. No está lista para usarse en producción.
 
-### 📋 Pipeline Kanban
-- Gestión de pipelines de ventas
-- Estados personalizados
-- Reordenamiento dinámico
-- Arquitectura multi-tenant
+## Tecnologías
 
-### 🧠 Automatización con IA
-- Generación automática de seguimientos
-- Creación inteligente de tareas
-- Automatización de workflows
-- Integración con Groq API
+NestJS 11 · TypeScript · Sequelize · PostgreSQL · Passport JWT
 
-### ⚡ Tiempo Real
-- Preparado para WebSockets
-- Actualizaciones en tiempo real
-- Arquitectura colaborativa
+## Ponerla en marcha
 
----
+Necesitas Node.js 20 o superior y PostgreSQL.
 
-## 🛠️ Stack Tecnológico
+```bash
+git clone https://github.com/maurolores92/smart-crm-platform-back.git
+cd smart-crm-platform-back
+npm install
+```
 
-- NestJS
-- Node.js
-- TypeScript
-- PostgreSQL
-- TypeORM
-- JWT
-- Passport.js
-- RBAC
-- Socket.IO
-- Groq API
-
----
-
-## 🚀 Estado del Proyecto
-
-Actualmente en desarrollo.
-
-El backend está diseñado como una arquitectura modular escalable para plataformas CRM y aplicaciones SaaS multiusuario.
-
----
-
-## 📌 Módulos Planeados
-
-- Authentication
-- Users & Roles
-- Leads Management
-- Kanban Pipelines
-- Tasks
-- AI Workflows
-- Notifications
-- Activity Logs
-- WebSockets
-
----
-
-## ⚙️ Variables de entorno
+Crea una base vacía y un archivo `.env` con estos datos:
 
 ```env
 PORT=5002
-
 DATABASE_HOST=localhost
 DATABASE_PORT=5432
 DATABASE_USER=postgres
-DATABASE_PASSWORD=password
-DATABASE_NAME=crm_db
-
-JWT_SECRET=your_jwt_secret
-
-GROQ_API_KEY=your_groq_api_key
+DATABASE_PASSWORD=
+DATABASE_NAME=smart_crm
+JWT_SECRET_KEY=
 ```
 
----
-
-## ▶️ Ejecutar el proyecto
+`JWT_SECRET_KEY` firma las sesiones y es obligatoria: usa un texto largo y aleatorio.
 
 ```bash
-npm install
 npm run start:dev
 ```
 
----
+La API queda en `http://localhost:5002/api`. Al arrancar crea las tablas, los roles iniciales y dos usuarios de prueba, definidos en [`seeders.service.ts`](src/modules/seeders/seeders.service.ts).
 
-## 🧠 Arquitectura Backend
+## Rutas principales
 
-El proyecto sigue una arquitectura modular basada en NestJS:
+| Ruta | Qué hace |
+| --- | --- |
+| `POST /api/auth/register` | Crea una cuenta |
+| `POST /api/auth/login` | Inicia sesión y devuelve el token |
+| `GET /api/auth/me` | Datos de la sesión actual |
+| `/api/leads` | Alta, consulta, edición y baja de leads |
+| `GET /api/leads/:id/activities` | Actividad de un lead |
+| `/api/activities` | Notas, llamadas y reuniones |
+| `/api/tasks` | Tareas |
+| `GET /api/users/all` | Usuarios creados por quien consulta |
 
-- Separación por módulos
-- Sistema RBAC desacoplado
-- Arquitectura multi-tenant
-- API REST escalable
-- Integración con IA
-- Preparado para tiempo real
+Salvo el registro y el inicio de sesión, estas rutas piden el encabezado `Authorization: Bearer <token>`.
 
----
+## Cómo está organizada
 
-## 👨‍💻 Autor
+```text
+src/
+├── modules/
+│   ├── leads/        Oportunidades de venta
+│   ├── activities/   Historial de cada lead
+│   ├── tasks/        Tareas
+│   ├── auth/         Registro, sesiones y control por rol
+│   ├── users/        Usuarios y roles propios
+│   ├── role/         Roles del sistema
+│   └── seeders/      Datos iniciales
+├── common/crud/      Operaciones comunes a los servicios
+├── database/         Conexión y creación de tablas
+└── config/           Valores de configuración
+```
 
-Desarrollado por Mauricio Lores
+## Autor
 
----
-
-## 📄 Licencia
-
-MIT License
+Mauricio Lores · [codewithmauricio.tech](https://codewithmauricio.tech) · [LinkedIn](https://www.linkedin.com/in/mauriciolores/)
