@@ -22,7 +22,7 @@ export class UsersController {
     if (!adminUser.isAdmin) {
       throw new BadRequestException('Solo usuarios admin pueden crear nuevos usuarios');
     }
-    return this.usersService.create(createUserDto, user.id);
+    return this.usersService.create(createUserDto, user.id, user.role);
   }
 
   @Get('all') @Auth()
@@ -88,19 +88,19 @@ export class UsersController {
     return users;
   }
 
-  @Get(':id') findOne(@Param('id') id: string) {
-    return this.usersService.findOne(+id);
+  @Get(':id') @Auth() findOne(@Param('id') id: string, @GetUser() user: any) {
+    return this.usersService.findVisible(+id, user);
   }
 
-  @Put(':id') @Auth() update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto, @GetUser() user: any ) {
-    // Si es admin, pasar su ID para verificar propiedad. Si es superadmin, no pasar ID (puede editar cualquiera)
-    const adminId = user.role === 'admin' ? user.id : undefined;
+  @Put(':id') @Auth(ValidRoles.admin, ValidRoles.superadmin) update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto, @GetUser() user: any ) {
+    // Solo el superadmin puede editar a cualquiera; el resto, a los usuarios que creó
+    const adminId = user.role === ValidRoles.superadmin ? undefined : user.id;
     return this.usersService.updateUser(+id, updateUserDto, adminId);
   }
 
-  @Delete(':id') @Auth() remove(@Param('id') id: string, @GetUser() user: any) {
-    // Si es admin, pasar su ID para verificar propiedad. Si es superadmin, no pasar ID (puede eliminar cualquiera)
-    const adminId = user.role === 'admin' ? user.id : undefined;
+  @Delete(':id') @Auth(ValidRoles.admin, ValidRoles.superadmin) remove(@Param('id') id: string, @GetUser() user: any) {
+    // Solo el superadmin puede eliminar a cualquiera; el resto, a los usuarios que creó
+    const adminId = user.role === ValidRoles.superadmin ? undefined : user.id;
     return this.usersService.deleteUser(+id, adminId);
   }
 

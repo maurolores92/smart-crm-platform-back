@@ -66,13 +66,13 @@ export class AuthService {
       throw new BadRequestException("Ya existe un usuario con ese email");
     }
 
-    // Buscar el rol "admin" por defecto (si existe)
-    const userRole = await Role.findOne({ where: { slug: 'admin', userId: null } });
+    // El registro es público: nadie obtiene permisos de administrador por esta vía
+    const userRole = await Role.findOne({ where: { slug: 'usuario', userId: null } });
 
     // Hash de la contraseña
     const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
 
-    // Crear nuevo usuario (todos son admin por defecto)
+    // Crear nuevo usuario
     const newUser = await Users.create({
       name: createUserDto.name,
       lastName: createUserDto.lastName,
@@ -80,7 +80,7 @@ export class AuthService {
       phone: createUserDto.phone,
       password: hashedPassword,
       roleId: userRole ? userRole.id : null, // Rol opcional
-      isAdmin: true,
+      isAdmin: false,
       isActive: true,
       isVerified: false,
     } as any);
@@ -103,7 +103,7 @@ export class AuthService {
         lastName: newUser.lastName,
         email: newUser.email,
         phone: newUser.phone,
-        role: userRole ? userRole.slug : 'admin',
+        role: userRole ? userRole.slug : null,
         isAdmin: newUser.isAdmin
       }
     };

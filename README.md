@@ -64,6 +64,8 @@ La API queda en `http://localhost:5002/api`. Al arrancar crea las tablas, los ro
 
 Salvo el registro y el inicio de sesión, estas rutas piden el encabezado `Authorization: Bearer <token>`.
 
+Las cuentas creadas con el registro no tienen permisos de administrador: los asigna un superadministrador.
+
 ## Cómo está organizada
 
 ```text

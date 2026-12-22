@@ -1,5 +1,5 @@
 import * as bcrypt from "bcrypt";
-import { Op } from 'sequelize';
+import { Op, Transaction } from 'sequelize';
 import { Sequelize } from "sequelize-typescript";
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
@@ -8,13 +8,15 @@ import { Role } from '../role/role.model';
 import { Users } from "./users.model";
 
 
+const RESERVED_ROLE_SLUGS = ['superadmin', 'admin', 'usuario'];
+
 @Injectable()
 export class UsersService extends CrudService<Users> {
    private readonly logger = new Logger(UsersService.name);
   constructor(
     @InjectModel(Users) private readonly userModel: typeof Users, private sequelize: Sequelize, ) { super(userModel); }
 
-  override async create(data: any, createdByAdminId?: number): Promise<Users> {
+  override async create(data: any, createdByAdminId?: number, actorRole?: string): Promise<Users> {
     const transaction = await this.sequelize.transaction();
     try {
       const {roleId, password, ...userData} = data;
@@ -28,10 +30,7 @@ export class UsersService extends CrudService<Users> {
       let isAdmin = false;
       
       if (roleId) {
-        const role = await Role.findByPk(roleId, {transaction});
-        if(!role) {
-          throw new BadRequestException('El rol no es válido');
-        }
+        const role = await this.findAssignableRole(roleId, createdByAdminId, actorRole === 'superadmin', transaction);
         finalRoleId = roleId;
         
         if (role.slug === 'admin') {
@@ -137,6 +136,47 @@ export class UsersService extends CrudService<Users> {
     return user;
   }
 
+  /** Un usuario puede verse a sí mismo y a los que creó; el superadmin, a todos. */
+  async findVisible(id: number, viewer: { id: number; role: string | null }): Promise<Users> {
+    const user = await this.findOne(id);
+    const canSee = viewer.role === 'superadmin' || user.id === viewer.id || user.createdByAdminId === viewer.id;
+    if (!canSee) {
+      throw new NotFoundException(`Record with id ${id} not found`);
+    }
+
+    return user;
+  }
+
+  /** Rol que se puede asignar: uno del sistema o uno propio. Solo un superadmin puede dar ese rol. */
+  private async findAssignableRole(
+    roleId: number,
+    actorId: number | undefined,
+    actorIsSuperadmin: boolean,
+    transaction: Transaction,
+  ): Promise<Role> {
+    const role = await Role.findByPk(roleId, { transaction });
+    const isOwnOrGlobal = role && (role.userId === null || role.userId === actorId);
+    if (!role || (!actorIsSuperadmin && (!isOwnOrGlobal || role.slug === 'superadmin'))) {
+      throw new BadRequestException('El rol no es válido');
+    }
+
+    return role;
+  }
+
+  /** Datos editables de un rol propio. Los nombres internos del sistema están reservados porque dan permisos. */
+  private customRoleData(roleData: any): { name?: string; slug?: string; color?: string } {
+    const { name, slug, color } = roleData;
+    if (slug !== undefined && RESERVED_ROLE_SLUGS.includes(String(slug).trim().toLowerCase())) {
+      throw new BadRequestException('Ese nombre de rol está reservado');
+    }
+
+    return {
+      ...(name !== undefined && { name }),
+      ...(slug !== undefined && { slug }),
+      ...(color !== undefined && { color }),
+    };
+  }
+
   async findOneByEmail(userEmail: string): Promise<any> {
     const user = await this.userModel.findOne({
       where: { email: userEmail },
@@ -206,6 +246,11 @@ export class UsersService extends CrudService<Users> {
         }
       }
       
+      if (allowedUpdates.roleId) {
+        const role = await this.findAssignableRole(allowedUpdates.roleId, adminId, adminId === undefined, transaction);
+        allowedUpdates.isAdmin = role.userId === null && ['admin', 'superadmin'].includes(role.slug);
+      }
+
       await user.update(allowedUpdates, {transaction});
     
       await transaction.commit();
@@ -296,7 +341,7 @@ export class UsersService extends CrudService<Users> {
       }
 
       const newRole = await Role.create({
-        ...roleData,
+        ...this.customRoleData(roleData),
         userId: adminUserId
       }, {transaction});
 
@@ -359,7 +404,7 @@ export class UsersService extends CrudService<Users> {
         }
       }
 
-      await role.update(roleData, { transaction });
+      await role.update(this.customRoleData(roleData), { transaction });
       await transaction.commit();
       
       console.log('[updateCustomRole] Role updated successfully');
